@@ -51,18 +51,22 @@ def to_base_units(amount_usdc: str) -> str:
     return str(int(round(value * 1_000_000)))
 
 
+def _address_value(value) -> str | None:
+    # Quote v3 returns step.depositAddress as {address, type}; v2 used a string.
+    if isinstance(value, dict):
+        return value.get("address")
+    return value or None
+
+
 def extract_deposit_address(quote: dict) -> str | None:
-    """Find the deposit address in a Relay quote response, wherever the
-    current API places it (top level or inside the deposit step)."""
-    if quote.get("depositAddress"):
-        return quote["depositAddress"]
+    """Find the deposit address in a Relay quote v3 response."""
+    top = _address_value(quote.get("depositAddress"))
+    if top:
+        return top
     for step in quote.get("steps", []) or []:
-        if step.get("depositAddress"):
-            return step["depositAddress"]
-        for item in step.get("items", []) or []:
-            data = item.get("data", {}) or {}
-            if data.get("depositAddress"):
-                return data["depositAddress"]
+        found = _address_value(step.get("depositAddress"))
+        if found:
+            return found
     return None
 
 
@@ -246,7 +250,7 @@ def create_invoice(client: RelayClient, config: Config, store: InvoiceStore, *,
         seller_wallet=seller_wallet, receive_chain_id=receive_chain_id,
         amount_usdc=amount_usdc, fee_bps=config.fee_bps,
         quoted_app_fee_usdc=(fees.get("app") or {}).get("amountFormatted"),
-        quoted_relayer_fee_usdc=(fees.get("relayer") or {}).get("amountFormatted"),
+        quoted_relayer_fee_usdc=(fees.get("execution") or {}).get("amountFormatted"),
         pay_from_chain_id=pay_from_chain_id,
         amount_to_send_usdc=(amount_usdc if amount_mode == "exact_input"
                              else (details.get("currencyIn") or {}).get("amountFormatted")),
