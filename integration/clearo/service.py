@@ -155,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({
                 "request_id": quote.get("requestId"),
                 "app_fee_usdc": (fees.get("app") or {}).get("amountFormatted"),
-                "relayer_fee_usdc": (fees.get("relayer") or {}).get("amountFormatted"),
+                "execution_fee_usdc": (fees.get("execution") or {}).get("amountFormatted"),
                 "amount_out_usdc": (quote.get("details", {}).get("currencyOut") or {}).get("amountFormatted"),
             }, indent=2))
             return 0
