@@ -91,4 +91,4 @@ class RelayClient:
                 body["refundTo"] = refund_to
             if recovery_address:
                 body["recoveryAddress"] = recovery_address
-        return self._call("POST", "/quote/v2", body)
+        return self._call("POST", "/quote/v3", body)
